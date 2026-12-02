@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Check-in{% endblock %}
+{% block content %}
+<h1>Check-in</h1>
+<div class="card">
+  <form method="post" action="{{ url_for('checkin.checkin') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if alunos is not none %}
+      <label>Aluno</label><select name="aluno_id" required>
+        <option value="">Selecione…</option>{% for a in alunos %}<option value="{{ a.id }}">{{ a.nome }}</option>{% endfor %}</select>
+    {% else %}<p>Registre a sua presença de hoje na academia.</p>{% endif %}
+    <button type="submit">Registrar check-in</button>
+  </form>
+</div>
+{% if historico is not none %}
+<div class="card"><h2>Meu histórico</h2>
+  {% if historico %}<ul>{% for h in historico %}<li>{{ h.data_hora|dt_br }}{% if h.aula_titulo %} · {{ h.aula_titulo }}{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">Nenhum check-in ainda.</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

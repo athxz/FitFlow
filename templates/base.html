@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}FitFlow{% endblock %} · FitFlow</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="{{ url_for('main.index') }}">Fit<span>Flow</span></a>
+  {% if g.user %}
+  <nav>
+    <a href="{{ url_for('main.index') }}">Início</a>
+    {% if g.user.perfil == 'admin' %}
+      <a href="{{ url_for('alunos.listar') }}">Alunos</a>
+      <a href="{{ url_for('planos.listar') }}">Planos</a>
+      <a href="{{ url_for('planos.assinaturas') }}">Assinaturas</a>
+      <a href="{{ url_for('aulas.listar') }}">Aulas</a>
+      <a href="{{ url_for('checkin.checkin') }}">Check-in</a>
+      <a href="{{ url_for('relatorios.frequencia') }}">Relatório</a>
+    {% elif g.user.perfil == 'instrutor' %}
+      <a href="{{ url_for('aulas.listar') }}">Aulas</a>
+      <a href="{{ url_for('checkin.checkin') }}">Check-in</a>
+    {% else %}
+      <a href="{{ url_for('planos.listar') }}">Planos</a>
+      <a href="{{ url_for('planos.assinaturas') }}">Minha assinatura</a>
+      <a href="{{ url_for('aulas.listar') }}">Aulas</a>
+      <a href="{{ url_for('aulas.minhas') }}">Minhas aulas</a>
+      <a href="{{ url_for('checkin.checkin') }}">Check-in</a>
+    {% endif %}
+  </nav>
+  <div class="who">{{ g.user.nome }} ({{ g.user.perfil }}) <a href="{{ url_for('auth.logout') }}">Sair</a></div>
+  {% endif %}
+</div></header>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Relatório de frequência{% endblock %}
+{% block content %}
+<h1>Relatório de frequência</h1>
+<div class="card">
+  <form method="get" class="row" style="align-items:end">
+    <div><label>De</label><input type="date" name="inicio" value="{{ dados.inicio }}"></div>
+    <div><label>Até</label><input type="date" name="fim" value="{{ dados.fim }}"></div>
+    <div><button type="submit" style="margin-top:0">Gerar relatório</button></div>
+  </form>
+</div>
+<div class="card">
+  <h2>{{ dados.inicio|d_br }} a {{ dados.fim|d_br }} · {{ dados.total }} check-in(s)</h2>
+  <div class="tw"><table>
+    <tr><th>Aluno</th><th>CPF</th><th>Situação</th><th class="right">Check-ins</th></tr>
+    {% for l in dados.linhas %}<tr>
+      <td>{{ l.nome }}</td><td>{{ l.cpf|cpf }}</td>
+      <td>{% if l.ativo %}<span class="badge b-ok">Ativo</span>{% else %}<span class="badge b-mut">Inativo</span>{% endif %}</td>
+      <td class="right"><b>{{ l.total }}</b></td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Sem alunos cadastrados.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

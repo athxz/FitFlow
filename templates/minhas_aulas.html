@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Minhas aulas{% endblock %}
+{% block content %}
+<h1>Minhas aulas</h1>
+<div class="card"><div class="tw"><table>
+  <tr><th>Aula</th><th>Quando</th><th>Instrutor</th><th></th></tr>
+  {% for r in reservas %}<tr>
+    <td>{{ r.titulo }}</td><td>{{ r.data_hora|dt_br }}</td><td>{{ r.instrutor_nome }}</td>
+    <td><form class="inline" method="post" action="{{ url_for('aulas.cancelar', reserva_id=r.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="sm danger" type="submit">Cancelar reserva</button></form></td>
+  </tr>{% else %}<tr><td colspan="4" class="muted">Você não tem reservas futuras.</td></tr>{% endfor %}
+</table></div>
+<a class="btn sm" href="{{ url_for('aulas.listar') }}">Reservar mais aulas</a></div>
+{% endblock %}

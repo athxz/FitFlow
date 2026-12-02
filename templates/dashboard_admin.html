@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Painel{% endblock %}
+{% block content %}
+<h1>Painel do administrador</h1>
+<div class="grid" style="margin-bottom:1.1rem">
+  <div class="stat"><b>{{ resumo.alunos_ativos }}</b><small>Alunos ativos</small></div>
+  <div class="stat"><b>{{ resumo.assinaturas_ativas }}</b><small>Assinaturas ativas</small></div>
+  <div class="stat"><b>{{ resumo.aulas_proximas }}</b><small>Aulas agendadas</small></div>
+  <div class="stat"><b>{{ resumo.checkins_hoje }}</b><small>Check-ins hoje</small></div>
+</div>
+<div class="card">
+  <h2>Próximas aulas</h2>
+  {% if aulas %}<div class="tw"><table>
+    <tr><th>Aula</th><th>Quando</th><th>Instrutor</th><th>Ocupação</th></tr>
+    {% for a in aulas %}<tr><td>{{ a.titulo }}</td><td>{{ a.data_hora|dt_br }}</td><td>{{ a.instrutor_nome }}</td>
+    <td>{{ a.ocupadas }}/{{ a.capacidade }}</td></tr>{% endfor %}
+  </table></div>{% else %}<p class="muted">Nenhuma aula agendada.</p>{% endif %}
+  <a class="btn sec sm" href="{{ url_for('aulas.listar') }}">Gerenciar aulas</a>
+</div>
+{% endblock %}

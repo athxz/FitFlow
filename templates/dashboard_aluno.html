@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Início{% endblock %}
+{% block content %}
+<h1>Olá, {{ g.user.nome.split()[0] }}!</h1>
+<div class="grid">
+  <div class="card">
+    <h2>Minha assinatura</h2>
+    {% if assinatura %}
+      <p><span class="badge b-ok">Ativa</span> Plano <b>{{ assinatura.plano_nome }}</b><br>
+      <span class="muted">Válida até {{ assinatura.fim|d_br }}</span></p>
+    {% else %}
+      <p><span class="badge b-err">Sem plano ativo</span></p>
+      <a class="btn sm" href="{{ url_for('planos.assinaturas') }}">Contratar um plano</a>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>Frequência</h2>
+    <form method="post" action="{{ url_for('checkin.checkin') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p class="muted">Chegou na academia? Registre sua presença.</p>
+      <button type="submit">Fazer check-in</button>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <h2>Minhas próximas aulas</h2>
+  {% if reservas %}<div class="tw"><table>
+    <tr><th>Aula</th><th>Quando</th><th>Instrutor</th></tr>
+    {% for r in reservas %}<tr><td>{{ r.titulo }}</td><td>{{ r.data_hora|dt_br }}</td><td>{{ r.instrutor_nome }}</td></tr>{% endfor %}
+  </table></div>{% else %}<p class="muted">Você ainda não reservou aulas.</p>{% endif %}
+  <a class="btn sec sm" href="{{ url_for('aulas.listar') }}">Ver aulas disponíveis</a>
+</div>
+<div class="card">
+  <h2>Últimos check-ins</h2>
+  {% if historico %}<ul>{% for h in historico %}<li>{{ h.data_hora|dt_br }}{% if h.aula_titulo %} · {{ h.aula_titulo }}{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">Nenhum check-in registrado ainda.</p>{% endif %}
+</div>
+{% endblock %}

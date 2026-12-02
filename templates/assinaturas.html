@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Assinaturas{% endblock %}
+{% block content %}
+<h1>{{ 'Minha assinatura' if g.user.perfil == 'aluno' else 'Assinaturas' }}</h1>
+{% if g.user.perfil == 'aluno' and ativa %}
+<div class="card"><span class="badge b-ok">Ativa</span> Plano <b>{{ ativa.plano_nome }}</b> · válida até {{ ativa.fim|d_br }}</div>
+{% else %}
+<div class="card">
+  <h2>Contratar plano</h2>
+  <form method="post" action="{{ url_for('planos.assinaturas') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row">
+      {% if alunos is not none %}
+      <div><label>Aluno</label><select name="aluno_id" required>
+        <option value="">Selecione…</option>{% for a in alunos %}<option value="{{ a.id }}">{{ a.nome }}</option>{% endfor %}</select></div>
+      {% endif %}
+      <div><label>Plano</label><select name="plano_id" required>
+        <option value="">Selecione…</option>{% for p in planos %}<option value="{{ p.id }}">{{ p.nome }} · {{ p.valor|money }}</option>{% endfor %}</select></div>
+      <div><label>Forma de pagamento</label><select name="metodo" required>
+        <option value="pix">Pix</option><option value="cartao">Cartão</option><option value="boleto">Boleto</option></select></div>
+      <div><label>Número do cartão (só se for cartão)</label><input name="cartao" placeholder="0000 0000 0000 0000" inputmode="numeric" autocomplete="off"></div>
+    </div>
+    <p class="hint">Pagamento simulado. Cartão terminado em <code>0000</code> é recusado, para testar a recusa.</p>
+    <button type="submit">Confirmar contratação</button>
+  </form>
+</div>
+{% endif %}
+<div class="card">
+  <h2>Histórico</h2>
+  <div class="tw"><table>
+    <tr>{% if alunos is not none %}<th>Aluno</th>{% endif %}<th>Plano</th><th>Valor</th><th>Início</th><th>Fim</th><th>Status</th></tr>
+    {% for s in lista %}<tr>
+      {% if alunos is not none %}<td>{{ s.aluno_nome }}</td>{% endif %}
+      <td>{{ s.plano_nome }}</td><td>{{ s.valor|money }}</td><td>{{ s.inicio|d_br }}</td><td>{{ s.fim|d_br }}</td>
+      <td><span class="badge {{ 'b-ok' if s.status == 'ativa' else 'b-err' }}">{{ s.status|capitalize }}</span></td>
+    </tr>{% else %}<tr><td colspan="6" class="muted">Nenhuma assinatura.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

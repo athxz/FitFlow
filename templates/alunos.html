@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Alunos{% endblock %}
+{% block content %}
+<h1>Alunos</h1>
+<div class="card">
+  <details {% if form %}open{% endif %}><summary>+ Cadastrar novo aluno</summary>
+  <form method="post" action="{{ url_for('alunos.listar') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row">
+      <div><label>Nome completo</label><input name="nome" value="{{ form.get('nome','') }}" required></div>
+      <div><label>E-mail</label><input name="email" type="email" value="{{ form.get('email','') }}" required></div>
+      <div><label>CPF</label><input name="cpf" placeholder="000.000.000-00" value="{{ form.get('cpf','') }}" required></div>
+      <div><label>Telefone (com DDD)</label><input name="telefone" value="{{ form.get('telefone','') }}"></div>
+      <div><label>Data de nascimento</label><input name="data_nasc" type="date" value="{{ form.get('data_nasc','') }}"></div>
+      <div><label>Senha inicial (mín. 6)</label><input name="senha" type="text" minlength="6" required></div>
+    </div>
+    <button type="submit">Salvar aluno</button>
+  </form></details>
+</div>
+<div class="card">
+  <form method="get" class="row" style="align-items:end">
+    <div><label>Buscar por nome, e-mail ou CPF (somente números)</label><input name="busca" value="{{ busca }}"></div>
+    <div><button class="sec" type="submit" style="margin-top:0">Buscar</button></div>
+  </form>
+  <div class="tw" style="margin-top:.8rem"><table>
+    <tr><th>Nome</th><th>E-mail</th><th>CPF</th><th>Telefone</th><th>Status</th><th></th></tr>
+    {% for a in alunos %}
+    <tr>
+      <td>{{ a.nome }}</td><td>{{ a.email }}</td><td>{{ a.cpf|cpf }}</td><td>{{ a.telefone or '—' }}</td>
+      <td>{% if a.ativo %}<span class="badge b-ok">Ativo</span>{% else %}<span class="badge b-mut">Inativo</span>{% endif %}</td>
+      <td><div class="actions">
+        <a class="btn sec sm" href="{{ url_for('alunos.editar', aluno_id=a.id) }}">Editar</a>
+        <form class="inline" method="post" action="{{ url_for('alunos.status', aluno_id=a.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="ativo" value="{{ 0 if a.ativo else 1 }}">
+          <button class="sm {{ 'danger' if a.ativo else 'sec' }}" type="submit">{{ 'Inativar' if a.ativo else 'Reativar' }}</button>
+        </form></div></td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="muted">Nenhum aluno encontrado.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

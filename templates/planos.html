@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Planos{% endblock %}
+{% block content %}
+<h1>Planos</h1>
+<div class="plans" style="margin-bottom:1.1rem">
+  {% for p in planos %}
+  <div class="plan"><h2>{{ p.nome }}</h2><div class="p">{{ p.valor|money }}</div>
+    <p class="muted">{{ p.duracao_meses }} {{ 'mês' if p.duracao_meses == 1 else 'meses' }}<br>{{ p.descricao or '' }}</p></div>
+  {% else %}<p class="muted">Nenhum plano cadastrado.</p>{% endfor %}
+</div>
+{% if g.user.perfil == 'admin' %}
+<div class="card">
+  <h2>Novo plano</h2>
+  <form method="post" action="{{ url_for('planos.listar') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row">
+      <div><label>Nome</label><input name="nome" value="{{ form.get('nome','') }}" required></div>
+      <div><label>Valor (R$)</label><input name="valor" placeholder="99,90" value="{{ form.get('valor','') }}" required></div>
+      <div><label>Duração (meses)</label><input name="duracao_meses" type="number" min="1" max="36" value="{{ form.get('duracao_meses','1') }}" required></div>
+    </div>
+    <label>Descrição</label><input name="descricao" value="{{ form.get('descricao','') }}">
+    <button type="submit">Criar plano</button>
+  </form>
+</div>
+{% elif g.user.perfil == 'aluno' %}
+<a class="btn" href="{{ url_for('planos.assinaturas') }}">Contratar um plano</a>
+{% endif %}
+{% endblock %}

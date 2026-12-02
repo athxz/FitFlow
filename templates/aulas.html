@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Aulas{% endblock %}
+{% block content %}
+<h1>Aulas</h1>
+{% if g.user.perfil in ('admin', 'instrutor') %}
+<div class="card">
+  <details {% if form %}open{% endif %}><summary>+ Criar nova aula</summary>
+  <form method="post" action="{{ url_for('aulas.listar') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row">
+      <div><label>Título</label><input name="titulo" value="{{ form.get('titulo','') }}" required></div>
+      <div><label>Data e hora</label><input name="data_hora" type="datetime-local" value="{{ form.get('data_hora','') }}" required></div>
+      <div><label>Capacidade (vagas)</label><input name="capacidade" type="number" min="1" max="200" value="{{ form.get('capacidade','15') }}" required></div>
+      {% if g.user.perfil == 'admin' %}
+      <div><label>Instrutor</label><select name="instrutor_id" required>
+        {% for i in instrutores %}<option value="{{ i.id }}">{{ i.nome }}</option>{% endfor %}</select></div>
+      {% endif %}
+    </div>
+    <button type="submit">Criar aula</button>
+  </form></details>
+</div>
+{% endif %}
+<div class="card"><div class="tw"><table>
+  <tr><th>Aula</th><th>Quando</th><th>Instrutor</th><th>Vagas</th>{% if g.user.perfil == 'aluno' %}<th></th>{% endif %}</tr>
+  {% for a in aulas %}<tr>
+    <td>{{ a.titulo }}</td><td>{{ a.data_hora|dt_br }}</td><td>{{ a.instrutor_nome }}</td>
+    <td>{% if a.lotada %}<span class="badge b-warn">Lotada</span>{% else %}{{ a.vagas }} de {{ a.capacidade }}{% endif %}</td>
+    {% if g.user.perfil == 'aluno' %}<td>
+      {% if a.reservada %}<span class="badge b-ok">Reservada</span>
+      {% else %}<form class="inline" method="post" action="{{ url_for('aulas.reservar', aula_id=a.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="sm" type="submit">Reservar</button></form>{% endif %}
+    </td>{% endif %}
+  </tr>{% else %}<tr><td colspan="5" class="muted">Nenhuma aula agendada.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

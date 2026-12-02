@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block content %}
+<div class="login card">
+  <h1>Entrar no FitFlow</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" required autofocus>
+    <label for="senha">Senha</label>
+    <input id="senha" name="senha" type="password" required>
+    <button type="submit">Entrar</button>
+  </form>
+  {% if config.SHOW_DEMO_HINT %}
+  <hr style="border-color:var(--bd);margin:1.2rem 0">
+  <p class="hint"><b>Contas de demonstração</b><br>
+  Administrador: <code>admin@fitflow.com</code> / <code>admin123</code><br>
+  Instrutor: <code>instrutor@fitflow.com</code> / <code>instrutor123</code><br>
+  Aluno (com plano): <code>aluno@fitflow.com</code> / <code>aluno123</code><br>
+  Aluno (sem plano): <code>carla@fitflow.com</code> / <code>aluno123</code></p>
+  {% endif %}
+</div>
+{% endblock %}

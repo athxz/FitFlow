@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Editar aluno{% endblock %}
+{% block content %}
+<h1>Editar aluno</h1>
+<div class="card">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row">
+      <div><label>Nome completo</label><input name="nome" value="{{ aluno.nome }}" required></div>
+      <div><label>E-mail</label><input name="email" type="email" value="{{ aluno.email }}" required></div>
+      <div><label>CPF</label><input name="cpf" value="{{ aluno.cpf|cpf }}" required></div>
+      <div><label>Telefone (com DDD)</label><input name="telefone" value="{{ aluno.telefone or '' }}"></div>
+      <div><label>Data de nascimento</label><input name="data_nasc" type="date" value="{{ aluno.data_nasc or '' }}"></div>
+    </div>
+    <button type="submit">Salvar alterações</button>
+    <a class="btn sec" href="{{ url_for('alunos.listar') }}">Voltar</a>
+  </form>
+</div>
+{% endblock %}

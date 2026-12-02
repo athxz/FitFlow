@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Início{% endblock %}
+{% block content %}
+<h1>Olá, {{ g.user.nome.split()[0] }}!</h1>
+<div class="card">
+  <h2>Minhas próximas aulas</h2>
+  {% if aulas %}<div class="tw"><table>
+    <tr><th>Aula</th><th>Quando</th><th>Ocupação</th></tr>
+    {% for a in aulas %}<tr><td>{{ a.titulo }}</td><td>{{ a.data_hora|dt_br }}</td>
+    <td>{{ a.ocupadas }}/{{ a.capacidade }} {% if a.lotada %}<span class="badge b-warn">Lotada</span>{% endif %}</td></tr>{% endfor %}
+  </table></div>{% else %}<p class="muted">Você não tem aulas agendadas.</p>{% endif %}
+  <a class="btn sm" href="{{ url_for('aulas.listar') }}">Criar / ver aulas</a>
+  <a class="btn sec sm" href="{{ url_for('checkin.checkin') }}">Registrar check-in</a>
+</div>
+{% endblock %}
